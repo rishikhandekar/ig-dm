@@ -1,4 +1,4 @@
-export const GRAPH = "https://graph.instagram.com/v25.0";
+export const GRAPH = "https://graph.facebook.com/v27.0";
 export async function igPost(url: string, token: string, body: unknown) {
   const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));

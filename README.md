@@ -1,6 +1,6 @@
 # ReplyLoop: Instagram comment-to-DM automation (free tier)
 
-Next.js 15 (App Router) + Supabase + Vercel Hobby. Instagram API with Instagram Login (`graph.instagram.com`, v25.0).
+Next.js 15 (App Router) + Supabase + Vercel Hobby. Instagram API with Unified Login (`facebook.com/dialog/oauth`, `graph.facebook.com` v27.0).
 
 ## 1. Supabase
 1. Create a project, open **SQL Editor**, run `supabase/schema.sql`.
@@ -29,3 +29,8 @@ Next.js 15 (App Router) + Supabase + Vercel Hobby. Instagram API with Instagram 
 - "Re-sync webhook" on the dashboard re-subscribes your account to comment events if deliveries stop.
 - Auth is a signed session cookie created at Instagram login; all database access goes through server routes with the service-role key. RLS blocks direct anon access.
 - Live mode (non-testers) needs Meta App Review for the three permissions.
+
+## Unified Login setup
+- Create a Facebook Login for Business configuration (Instagram permissions: `instagram_basic`, `instagram_manage_comments`, `instagram_manage_messages`) and put its ID in `META_CONFIG_ID`.
+- Add `https://YOUR_APP/api/auth/instagram/callback` to Valid OAuth Redirect URIs.
+- Tokens are non-expiring system-user tokens; the cron skips them.

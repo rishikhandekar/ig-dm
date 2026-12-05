@@ -25,7 +25,8 @@ async function handle(body: any) {
   for (const entry of body.entry ?? []) for (const ch of entry.changes ?? []) {
     if (ch.field !== "comments") continue;
     const v = ch.value, igUserId = String(entry.id);
-    if (!v?.id || !v.text || String(v.from?.id) === igUserId) continue;
+    const cid: string | undefined = v?.id || v?.comment_id;
+    if (!cid || !v.text || String(v.from?.id) === igUserId) continue;
     const { data: acc } = await db.from("ig_accounts").select("id,access_token").eq("ig_user_id", igUserId).maybeSingle();
     if (!acc) continue;
     const mediaId = v.media?.id as string | undefined;
@@ -33,24 +34,24 @@ async function handle(body: any) {
       .or(mediaId ? `media_id.is.null,media_id.eq.${mediaId}` : "media_id.is.null");
     const rule = (rules ?? []).sort((a, b) => Number(!!b.media_id) - Number(!!a.media_id)).find(r => matches(r, v.text));
     if (!rule) continue;
-    const { error: dup } = await db.from("automation_logs").insert({ automation_id: rule.id, ig_account_id: acc.id, comment_id: v.id,
+    const { error: dup } = await db.from("automation_logs").insert({ automation_id: rule.id, ig_account_id: acc.id, comment_id: cid,
       media_id: mediaId, username: v.from?.username, comment_text: v.text });
     if (dup) continue; // unique(comment_id): already handled
     const upd: Record<string, string | null> = {};
     const errs: string[] = [];
     if (rule.reply_enabled && rule.reply_variations.length) {
       const msg = rule.reply_variations[Math.floor(Math.random() * rule.reply_variations.length)];
-      try { await igPost(`${GRAPH}/${v.id}/replies`, acc.access_token, { message: msg }); upd.reply_status = "success"; }
+      try { await igPost(`${GRAPH}/${cid}/replies`, acc.access_token, { message: msg }); upd.reply_status = "success"; }
       catch (e: any) { upd.reply_status = "error"; errs.push(`reply: ${e.message}`); }
     }
     try {
       let message: any = { text: [rule.dm_text, rule.dm_link].filter(Boolean).join("\n\n") };
       if (rule.dm_link && rule.dm_button_label) message = { attachment: { type: "template", payload: { template_type: "button", text: rule.dm_text.slice(0, 640),
         buttons: [{ type: "web_url", url: rule.dm_link, title: rule.dm_button_label.slice(0, 20) }] } } };
-      await igPost(`${GRAPH}/${igUserId}/messages`, acc.access_token, { recipient: { comment_id: v.id }, message });
+      await igPost(`${GRAPH}/${igUserId}/messages`, acc.access_token, { recipient: { comment_id: cid }, message });
       upd.dm_status = "success";
     } catch (e: any) { upd.dm_status = "error"; errs.push(`dm: ${e.message}`); }
     upd.error = errs.join(" | ") || null;
-    await db.from("automation_logs").update(upd).eq("comment_id", v.id);
+    await db.from("automation_logs").update(upd).eq("comment_id", cid);
   }
 }
