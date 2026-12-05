@@ -1,0 +1,14 @@
+@tailwind base;@tailwind components;@tailwind utilities;
+:root{--bg:#f6f5fb;--fg:#17142b;--card:rgba(255,255,255,.75);--line:rgba(23,20,43,.12);--mut:#6b6788;color-scheme:light}
+.dark{--bg:#0d0b1a;--fg:#f2f0ff;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.14);--mut:#a19dc2;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:ui-sans-serif,system-ui,sans-serif;transition:background-color .25s,color .25s}
+.glass{background:var(--card);border:1px solid var(--line);backdrop-filter:blur(14px);border-radius:1rem}
+.grad{background:linear-gradient(120deg,#6366f1,#ec4899 55%,#f59e0b)}
+.gtext{background:linear-gradient(120deg,#6366f1,#ec4899 55%,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.inp{width:100%;background:transparent;border:1px solid var(--line);border-radius:.6rem;padding:.55rem .75rem;font-size:.9rem}
+.inp option{color:#17142b}
+.mut{color:var(--mut)}
+.skel{background:linear-gradient(90deg,var(--card),var(--line),var(--card));background-size:200% 100%;animation:sh 1.4s infinite;border-radius:.75rem}
+@keyframes sh{to{background-position:-200% 0}}
+.inp:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #ec4899;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
